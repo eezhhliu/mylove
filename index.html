@@ -1,0 +1,292 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Our Story</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Swiper CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      height: 100vh;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      background: linear-gradient(135deg, #ffd6e8, #e6f0ff);
+      overflow: hidden;
+      color: #333;
+    }
+    /* Start Overlay */
+    #startScreen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #ffdde1, #ee9ca7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+    #startBtn {
+      padding: 18px 36px;
+      font-size: 18px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(255, 255, 255, 0.9);
+      cursor: pointer;
+    }
+    /* Controls */
+    #controls {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+    #playPauseBtn {
+      padding: 10px 18px;
+      border-radius: 20px;
+      border: none;
+      background: rgba(255,255,255,0.85);
+      cursor: pointer;
+    }
+    #progress {
+      width: 200px;
+      height: 5px;
+      background: rgba(255,255,255,0.85);
+      cursor: pointer;
+    }
+    /* Song Title */
+    #songTitle {
+      position: absolute;
+      top: 50vh;
+      width: 100%;
+      text-align: center;
+      font-size: 24px;
+      font-weight: bold;
+      color: #333;
+      z-index: 4;
+    }
+    /* Swiper (smaller & gentle) */
+    .swiper {
+      width: 100%;
+      height: 45vh;
+    }
+    .swiper-slide {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .swiper-slide img {
+      width: 80%;
+      max-width: 520px;
+      height: auto;
+      border-radius: 16px;
+      object-fit: cover;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    /* Lyrics */
+    .lyrics {
+      position: absolute;
+      bottom: 40px;
+      width: 100%;
+      max-height: 35vh;
+      overflow-y: auto;
+      text-align: center;
+      padding: 0 20px;
+      scrollbar-width: none; /* Hide scrollbar in Firefox */
+    }
+    .lyrics::-webkit-scrollbar {
+      display: none; /* Hide scrollbar in Chrome/Safari */
+    }
+    .lyrics p {
+      line-height: 2;
+      opacity: 0.35;
+      transition: all 0.4s ease;
+    }
+    .lyrics p.active {
+      font-size: 18px;
+      opacity: 1;
+      color: #000;
+    }
+    /* Floating Hearts */
+    .heart {
+      position: absolute;
+      bottom: -20px;
+      width: 14px;
+      height: 14px;
+      background: rgba(255, 105, 180, 0.6);
+      transform: rotate(45deg);
+      animation: floatUp 8s linear infinite;
+    }
+    .heart::before,
+    .heart::after {
+      content: '';
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      background: rgba(255, 105, 180, 0.6);
+      border-radius: 50%;
+    }
+    .heart::before { left: -7px; }
+    .heart::after { top: -7px; }
+    @keyframes floatUp {
+      0% { transform: translateY(0) rotate(45deg); opacity: 1; }
+      100% { transform: translateY(-120vh) rotate(45deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+<!-- Start Screen -->
+<div id="startScreen">
+  <button id="startBtn">Start Our Story</button>
+</div>
+<!-- Audio -->
+<audio id="audio" src="music.mp3"></audio>
+<!-- Controls -->
+<div id="controls">
+  <button id="playPauseBtn">Pause</button>
+  <progress id="progress" value="0" max="1"></progress>
+</div>
+<!-- Song Title -->
+<div id="songTitle">原来心动</div>
+<!-- Swiper -->
+<div class="swiper">
+  <div class="swiper-wrapper">
+    <div class="swiper-slide"><img src="images/1.jpg"></div>
+    <div class="swiper-slide"><img src="images/2.jpg"></div>
+    <div class="swiper-slide"><img src="images/3.jpg"></div>
+  </div>
+</div>
+<!-- Lyrics -->
+<div class="lyrics" id="lyrics"></div>
+<!-- Swiper JS -->
+<script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
+<script>
+  const audio = document.getElementById('audio');
+  const startBtn = document.getElementById('startBtn');
+  const startScreen = document.getElementById('startScreen');
+  const playPauseBtn = document.getElementById('playPauseBtn');
+  const progress = document.getElementById('progress');
+  const lyricsContainer = document.getElementById('lyrics');
+  const lyrics = [
+    { time: 16, text: '开始在夏天' },
+    { time: 19, text: '路灯下的影子' },
+    { time: 22, text: '被笑声拉得很长' },
+    { time: 26, text: '邻家的乐队在唱' },
+    { time: 28, text: '猫员外品酒很闲' },
+    { time: 30, text: '人群那么拥挤' },
+    { time: 31, text: '我却只看见' },
+    { time: 34, text: '你在我身旁' },
+    { time: 40, text: '那一秒' },
+    { time: 43, text: '我突然明白' },
+    { time: 46, text: '有些靠近' },
+    { time: 48, text: '不需要安排' },
+    { time: 52, text: '原来心动' },
+    { time: 55, text: '会这样悄无声息' },
+    { time: 59, text: '从牵手到亲吻' },
+    { time: 62, text: '顺其自然又不讲道理' },
+    { time: 67, text: '原来爱情' },
+    { time: 70, text: '真的会藏在眼睛' },
+    { time: 73, text: '没有任何言语' },
+    { time: 76, text: '却比情书要更加清晰' },
+    { time: 82, text: '爱是第一眼' },
+    { time: 86, text: '看见你的悸动' },
+    { time: 90, text: '是你靠在我肩' },
+    { time: 92, text: '那一刻的心动' },
+    { time: 95, text: '是过马路时' },
+    { time: 97, text: '握紧你的手' },
+    { time: 98, text: '是按下相机' },
+    { time: 100, text: '想留住' },
+    { time: 103, text: '每一个瞬间' },
+    { time: 107, text: '原来心动' },
+    { time: 109, text: '会这样悄无声息' },
+    { time: 112, text: '从牵手到亲吻' },
+    { time: 115, text: '顺其自然又不讲道理' },
+    { time: 120, text: '原来爱情' },
+    { time: 122, text: '真的会藏在眼睛' },
+    { time: 125, text: '没有任何言语' },
+    { time: 128, text: '却比情书要更加清晰' },
+    { time: 148, text: '塔下慢慢走' },
+    { time: 150, text: '雨下得很像雪' },
+    { time: 153, text: '你靠着我' },
+    { time: 155, text: '世界突然' },
+    { time: 159, text: '不再拥挤' },
+    { time: 173, text: '原来心动' },
+    { time: 174, text: '会这样悄无声息' },
+    { time: 178, text: '从牵手到亲吻' },
+    { time: 180, text: '顺其自然又不讲道理' },
+    { time: 185, text: '原来爱情' },
+    { time: 187, text: '真的会藏在眼睛' },
+    { time: 192, text: '没有任何言语' },
+    { time: 194, text: '却比情书要更加清晰' }
+  ];
+  lyrics.forEach(line => {
+    const p = document.createElement('p');
+    p.textContent = line.text;
+    lyricsContainer.appendChild(p);
+  });
+  startBtn.onclick = () => {
+    audio.play();
+    startScreen.style.display = 'none';
+  };
+  playPauseBtn.onclick = () => {
+    if (audio.paused) {
+      audio.play();
+      playPauseBtn.textContent = 'Pause';
+    } else {
+      audio.pause();
+      playPauseBtn.textContent = 'Play';
+    }
+  };
+  audio.addEventListener('timeupdate', () => {
+    const currentTime = audio.currentTime;
+    progress.value = currentTime / audio.duration || 0;
+    lyrics.forEach((line, index) => {
+      const p = lyricsContainer.children[index];
+      if (currentTime >= line.time && (!lyrics[index + 1] || currentTime < lyrics[index + 1].time)) {
+        p.classList.add('active');
+      } else {
+        p.classList.remove('active');
+      }
+    });
+    // Scroll to active lyric
+    const activeP = lyricsContainer.querySelector('p.active');
+    if (activeP) {
+      const containerHeight = lyricsContainer.clientHeight;
+      const activeTop = activeP.offsetTop;
+      const activeHeight = activeP.clientHeight;
+      const scrollTo = activeTop - (containerHeight / 2) + (activeHeight / 2);
+      lyricsContainer.scrollTo({ top: scrollTo, behavior: 'smooth' });
+    }
+  });
+  // Allow seeking via progress bar
+  progress.addEventListener('click', (e) => {
+    const rect = progress.getBoundingClientRect();
+    const offsetX = e.clientX - rect.left;
+    const width = rect.width;
+    const duration = audio.duration;
+    audio.currentTime = (offsetX / width) * duration;
+  });
+  new Swiper('.swiper', {
+    loop: true,
+    autoplay: {
+      delay: 3500,
+      disableOnInteraction: false,
+    },
+    effect: 'fade',
+  });
+  setInterval(() => {
+    const heart = document.createElement('div');
+    heart.className = 'heart';
+    heart.style.left = Math.random() * 100 + 'vw';
+    heart.style.animationDuration = 6 + Math.random() * 4 + 's';
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 10000);
+  }, 900);
+</script>
+</body>
+</html>
+```
